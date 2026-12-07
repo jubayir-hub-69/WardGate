@@ -68,7 +68,7 @@
     <text x="66" y="22" class="num">GATE 05</text>
     <text x="66" y="44" class="gt">Mode &amp; Trust</text>
     <text x="66" y="64" class="gs">Auto vs Manual</text>
-    <text x="66" y="81" class="gs">ERC-8004 &ge; 70</text>
+    <text x="66" y="81" class="gs">ERC-8004 &#8805; 70</text>
   </g>
 
   <g transform="translate(774, 96)">

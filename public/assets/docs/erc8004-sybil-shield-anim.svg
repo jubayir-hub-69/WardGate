@@ -28,7 +28,7 @@
 
   <rect width="920" height="240" rx="16" class="bg"/>
   <text x="28" y="34" class="h1">ERC8004RegistryV2.sol — Sybil-Hardened Bayesian Reputation &amp; Unattested Cap</text>
-  <text x="28" y="54" class="sub">1-Owner-1-Vote (&ge; 0.05 tUSD8 verified vault settlement) · Unattested entities cap at 65/100 · NFT transfer clears attestation</text>
+  <text x="28" y="54" class="sub">1-Owner-1-Vote (&#8805; 0.05 tUSD8 verified vault settlement) · Unattested entities cap at 65/100 · NFT transfer clears attestation</text>
 
   <!-- Scale 0..100 (x = 230 .. 730, width = 500px => 5px per point) -->
   <!-- Policy Floor Line at 70 => x = 230 + 350 = 580 -->
@@ -39,11 +39,11 @@
   <text x="28" y="132" class="mono" fill="#4ADE80">Tier 2 · 92 / 100</text>
   <rect x="230" y="98" width="500" height="28" rx="8" class="bar-bg"/>
   <rect x="230" y="98" width="460" height="28" rx="8" fill="#16A34A" class="anim-bar"/>
-  <text x="748" y="117" class="mono" fill="#4ADE80">AUTO-SETTLES (&ge; 70)</text>
+  <text x="748" y="117" class="mono" fill="#4ADE80">AUTO-SETTLES (&#8805; 70)</text>
 
   <!-- Row 2: Unattested Endpoint (Capped <= 65/100) -->
   <text x="28" y="178" class="lbl">Unattested Endpoint</text>
-  <text x="28" y="196" class="mono" fill="#FBBF24">Tier 1 · Capped &le; 65</text>
+  <text x="28" y="196" class="mono" fill="#FBBF24">Tier 1 · Capped &#8804; 65</text>
   <rect x="230" y="162" width="500" height="28" rx="8" class="bar-bg"/>
   <rect x="230" y="162" width="325" height="28" rx="8" fill="#D97706" class="anim-cap"/>
   <text x="748" y="181" class="mono" fill="#FBBF24">QUARANTINED (&lt; 70)</text>
