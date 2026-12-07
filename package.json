@@ -2,6 +2,7 @@
   "name": "wardgate",
   "version": "2.0.0",
   "description": "WardGate v2 — Multi-User Non-Custodial AI Payment Firewall, Sybil-Hardened ERC-8004 Registry, and Streamable HTTP MCP Gateway on QDay Aevum (44005)",
+  "license": "Apache-2.0",
   "type": "module",
   "private": true,
   "engines": {

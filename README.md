@@ -244,3 +244,9 @@ npm run dev            # Launch http://127.0.0.1:3000
 ```
 
 See [docs/ARCHITECTURE_AND_MCP_GUIDE.md](docs/ARCHITECTURE_AND_MCP_GUIDE.md) for the complete protocol deep dive, cryptographic key-wrapping proofs, and step-by-step Claude.ai / ChatGPT connector walkthroughs.
+
+---
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
