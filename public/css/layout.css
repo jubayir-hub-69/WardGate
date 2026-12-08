@@ -79,24 +79,25 @@
     color var(--dur-fast) var(--ease-out);
 }
 
-.wg-nav-item:hover:not(.is-active) {
+.wg-nav-item:hover:not([aria-current="page"], .is-active) {
   background-color: var(--surface-2);
   color: var(--text);
 }
 
+.wg-nav-item[aria-current="page"],
 .wg-nav-item.is-active {
   background-color: var(--accent-soft);
   color: var(--accent);
 }
 
+.wg-nav-item[aria-current="page"]::before,
 .wg-nav-item.is-active::before {
   content: "";
   position: absolute;
   inset-inline-start: 0;
   inset-block: 8px;
-  inline-size: 2px;
+  border-inline-start: 2px solid var(--accent);
   border-radius: 2px;
-  background-color: var(--accent);
 }
 
 .wg-nav-item__label {
@@ -305,7 +306,7 @@
     inset-inline: 0;
     z-index: 45;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     min-block-size: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
     padding-block-end: env(safe-area-inset-bottom, 0px);
     background-color: var(--surface);
@@ -324,14 +325,25 @@
     background: transparent;
     color: var(--text-3);
     font-family: var(--font-ui);
-    font-size: var(--text-overline);
+    font-size: clamp(0.6875rem, 2.8vw, var(--text-overline));
     font-weight: 500;
-    padding: var(--space-1) 2px;
+    padding: var(--space-1) 1px;
+    text-decoration: none;
     cursor: pointer;
   }
 
+  .wg-bottom-tab[aria-current="page"],
   .wg-bottom-tab.is-active {
     color: var(--accent);
+  }
+
+  .wg-bottom-tab[aria-current="page"]::before,
+  .wg-bottom-tab.is-active::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 8px;
+    border-block-start: 2px solid var(--accent);
   }
 
   .wg-bottom-tab__badge {
@@ -541,6 +553,7 @@
 @media (width < 720px) {
   .wg-topbar__inner {
     padding: 0 var(--space-4);
+    gap: var(--space-2);
   }
 
   .wg-topbar__mobile-logo {
@@ -548,7 +561,7 @@
   }
 
   .wg-topbar__title {
-    font-size: var(--text-h2);
+    font-size: clamp(0.95rem, 4.1vw, var(--text-h2));
     line-height: var(--lh-h2);
   }
 
@@ -859,13 +872,66 @@
 /* ==========================================================================
    5. View 2 — Vault & Policy (Internal Tabs + Liquidity Bar + Danger Zone)
    ========================================================================== */
+@property --wg-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --wg-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes wg-reveal-fade-start {
+  to {
+    --wg-fade-start: var(--wg-fade-size);
+  }
+}
+
+@keyframes wg-hide-fade-end {
+  from {
+    --wg-fade-end: var(--wg-fade-size);
+  }
+}
+
 .wg-subtabs {
+  --wg-fade-size: 2rem;
+  --wg-fade-dir: right;
+  --wg-fade-start-pos: 0;
+  --wg-fade-end-pos: 100%;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-2);
   border-block-end: 1px solid var(--border);
   overflow-x: auto;
   scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: var(--wg-fade-size);
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to var(--wg-fade-dir), black, transparent) var(--wg-fade-start-pos) 0 / var(--wg-fade-start) 100% no-repeat no-clip,
+    linear-gradient(to var(--wg-fade-dir), transparent, black) var(--wg-fade-end-pos) 0 / var(--wg-fade-end) 100% no-repeat no-clip;
+  animation: wg-reveal-fade-start linear both, wg-hide-fade-end linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--wg-fade-size), calc(100% - var(--wg-fade-size)) 100%;
+  transition: --wg-fade-start 0.2s, --wg-fade-end 0.2s;
+}
+
+.wg-subtabs:dir(rtl) {
+  --wg-fade-dir: left;
+  --wg-fade-start-pos: 100%;
+  --wg-fade-end-pos: 0;
+}
+
+.wg-subtabs.more-start {
+  --wg-fade-start: var(--wg-fade-size);
+}
+
+.wg-subtabs.more-end {
+  --wg-fade-end: var(--wg-fade-size);
 }
 
 .wg-subtabs::-webkit-scrollbar {
@@ -874,6 +940,8 @@
 
 .wg-subtab {
   position: relative;
+  flex: none;
+  scroll-snap-align: start;
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
@@ -889,17 +957,26 @@
   transition: color var(--dur-fast) var(--ease-out);
 }
 
+@media (width < 720px) {
+  .wg-subtabs {
+    gap: var(--space-1);
+  }
+
+  .wg-subtab {
+    padding: 0 var(--space-2);
+    font-size: 0.8125rem;
+  }
+}
+
 .wg-subtab:hover:not([aria-selected="true"]) {
   color: var(--text);
 }
 
-.wg-subtab[aria-selected="true"],
-.wg-subtab.is-active {
+.wg-subtab[aria-selected="true"] {
   color: var(--accent);
 }
 
-.wg-subtab[aria-selected="true"]::after,
-.wg-subtab.is-active::after {
+.wg-subtab[aria-selected="true"]::after {
   content: "";
   position: absolute;
   inset-inline: 0;

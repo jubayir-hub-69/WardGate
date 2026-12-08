@@ -269,7 +269,7 @@
                 </div>
                 <h3>Connect your wallet to access your isolated smart vault</h3>
                 <p class="wg-card__desc">
-                  Each user deploys and owns a dedicated EIP-1167 smart vault on QDay Aevum (Chain 44005). Funds, rolling caps, payment modes, and MCP agent keys stay 100% isolated per user.
+                  Each user deploys and owns a dedicated ERC-1967 smart vault on QDay Aevum (Chain 44005). Funds, rolling caps, payment modes, and MCP agent keys stay 100% isolated per user.
                 </p>
               </div>
               <div class="wg-vault-strip__actions">
@@ -1842,7 +1842,7 @@
                   <div class="wg-card__title-group">
                     <h2>WardGate v2 complete architecture, OAuth 2.1 &amp; security guide</h2>
                     <p class="wg-card__desc">
-                      Non-custodial EIP-1167 personal smart vaults, Dual MCP Authenticator (OAuth 2.1 + PKCE for Claude.ai &amp; ChatGPT.com alongside Bearer tokens for IDEs), multi-window spending caps, Sybil-hardened ERC-8004 v2 reputation, and HTTP 402 (x402) anti-replay on QDay Aevum Testnet (Chain 44005).
+                      Non-custodial ERC-1967 personal smart vaults, Dual MCP Authenticator (OAuth 2.1 + PKCE for Claude.ai &amp; ChatGPT.com alongside Bearer tokens for IDEs), multi-window spending caps, Sybil-hardened ERC-8004 v2 reputation, and HTTP 402 (x402) anti-replay on QDay Aevum Testnet (Chain 44005).
                     </p>
                   </div>
                   <button type="button" id="btn-toggle-doc-motion" class="wg-btn wg-btn--secondary wg-btn--sm">
@@ -1858,7 +1858,7 @@
                     <a href="#doc-sec-contracts" class="wg-anchor-link" aria-label="Link to Live contracts">#</a>
                   </div>
                   <p class="wg-card__desc">
-                    Every user deploys an isolated <code class="wg-inline-code">WardGateVaultV2</code> minimal-proxy clone (~62k gas) via <code class="wg-inline-code">WardGateVaultFactory</code> settling exclusively in official 6-decimal <code class="wg-inline-code">tUSD8</code>.
+                    Every user deploys an isolated <code class="wg-inline-code">WardGateVaultProxy</code> (CREATE2 ERC-1967 upgradeable proxy pointing to <code class="wg-inline-code">WardGateVaultV2</code>) via <code class="wg-inline-code">WardGateVaultFactory</code> settling exclusively in official 6-decimal <code class="wg-inline-code">tUSD8</code>.
                   </p>
                   <div class="wg-card wg-card--flush">
                     <div class="wg-table-scroll">
@@ -2016,7 +2016,7 @@
                     <a href="#doc-sec-firewall" class="wg-anchor-link" aria-label="Link to Multi-user vault firewall">#</a>
                   </div>
                   <p class="wg-card__desc">
-                    Each user's EIP-1167 clone (~62k gas via <code class="wg-inline-code">Clones.cloneDeterministic</code>) executes 6 deterministic checks before a single unit of tUSD8 can move:
+                    Each user's CREATE2 ERC-1967 smart vault proxy (<code class="wg-inline-code">WardGateVaultProxy</code>) executes 6 deterministic checks before a single unit of tUSD8 can move:
                   </p>
                   <ol class="wg-doc-list">
                     <li><strong>Session &amp; list guards:</strong> Verifies active, non-expired <code class="wg-inline-code">sessionKey</code> and checks <code class="wg-inline-code">denylistedRecipients</code> and <code class="wg-inline-code">allowlistOnly</code>.</li>
@@ -2482,7 +2482,7 @@ bayesian = (5 * prior + verifiedScoreSum) / (5 + activeUniqueVaultVoters)</pre>
       </div>
     </div>
 
-    <!-- Mobile Fixed Bottom Tab Bar (< 720px, 6 items) -->
+    <!-- Mobile Fixed Bottom Tab Bar (< 720px, 7 items including Demo Sellers) -->
     <nav class="wg-bottom-nav" aria-label="Mobile navigation">
       <button type="button" class="wg-bottom-tab is-active" data-view="agent" aria-current="page">
         <span data-icon="flask"></span>
@@ -2509,6 +2509,10 @@ bayesian = (5 * prior + verifiedScoreSum) / (5 + activeUniqueVaultVoters)</pre>
         <span data-icon="bookOpen"></span>
         <span>Docs</span>
       </button>
+      <a class="wg-bottom-tab" href="/demos" title="4 Live x402 Demo Sellers">
+        <span data-icon="externalLink"></span>
+        <span>Demos</span>
+      </a>
     </nav>
 
     <!-- Modal 1: Emergency Kill-Switch (Typed "REVOKE" Confirmation) -->

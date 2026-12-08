@@ -114,7 +114,7 @@ A critical challenge in combining OAuth 2.1 token rotation with non-custodial se
   <img src="../public/assets/docs/firewall-6gate-anim.svg" alt="6-Gate On-Chain Firewall Pipeline" width="100%" />
 </p>
 
-- **Deterministic Minimal Proxies (`WardGateVaultFactory.sol`):** Uses OpenZeppelin `Clones.cloneDeterministic` so users can predict their vault address before deployment and deploy + authorize a session in a single transaction (`createVaultWithSession`).
+- **Deterministic ERC-1967 Proxies (`WardGateVaultFactory.sol`):** Deploys `WardGateVaultProxy` (OpenZeppelin `ERC1967Proxy` via `Create2.deploy`) and initializes it atomically in the same transaction so `predictVaultAddress(owner, index)` depends only on `(owner, index)` and users can deploy + authorize a session in one transaction (`createVaultWithSession`).
 - **1-Step EIP-2612 Permit Deposits:** `depositWithPermit` verifies `tUSD8`'s on-chain `DOMAIN_SEPARATOR` (`version = "2"` on QDay Aevum) to fund vaults without a separate `approve` transaction.
 - **Rolling Window Accounting:** `effectiveSpentDay`, `effectiveSpentWeek`, and `effectiveSpentMonth` roll automatically at `24h`, `7d`, and `30d` boundaries.
 

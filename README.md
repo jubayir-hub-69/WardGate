@@ -5,7 +5,7 @@
   <p>
     <strong>QDay Aevum Testnet (Chain ID <code>44005</code> / <code>0xABE5</code>)</strong> ·
     <strong><code>tUSD8</code> (6-Decimal ERC-20 + EIP-2612 Permit)</strong> ·
-    <strong>EIP-1167 Personal Smart Vaults</strong> ·
+    <strong>ERC-1967 Personal Smart Vaults</strong> ·
     <strong>MCP OAuth 2.1 (Claude.ai &amp; ChatGPT) + Bearer (Cursor &amp; CLI)</strong> ·
     <strong>HTTP 402 (<code>x402 v2</code>)</strong>
   </p>
@@ -13,10 +13,14 @@
     <a href="https://wardgate.vercel.app/">Live Web Console</a> ·
     <a href="https://wardgate.vercel.app/demos">Live x402 Demo Sellers</a> ·
     <a href="https://wardgate.vercel.app/#docs">Interactive Animated Docs</a> ·
+    <a href="JUDGING.md">Judging Verification Guide</a> ·
+    <a href="SECURITY.md">Security &amp; Threat Model</a> ·
     <a href="docs/ARCHITECTURE_AND_MCP_GUIDE.md">Complete Architecture &amp; OAuth 2.1 Guide</a> ·
     <a href="https://explorer-test.qday.info/address/0x6beD228Cf86dB52e787F0b4cdd8101B97Dcc3D6D">QDay Explorer</a>
   </p>
 </div>
+
+> **Originality & Disambiguation:** `jubayir-hub-69/WardGate` is an independent, from-scratch Solidity smart-contract payment firewall, WOTS+/Merkle post-quantum guard, and Streamable HTTP MCP gateway built specifically during the **QDay Aevum Builder Challenge #1** (`2026-11-28` – `2026-12-08`, initial commit `2170287`). It shares zero code, architecture, or affiliation with any similarly named third-party project (such as `github.com/wardgate/wardgate`).
 
 ---
 
@@ -30,7 +34,7 @@
 
 Autonomous AI agents need to pay for paid APIs (`HTTP 402 / x402`), data feeds, and compute—but handing an LLM a raw wallet private key risks instant wallet drain from prompt injection, hallucinated recipients, Sybil-spoofed merchants, or infinite retry loops. WardGate solves this on-chain:
 
-1. **Isolated EIP-1167 Personal Smart Vaults:** Every user deploys and owns a dedicated minimal-proxy smart vault (`~62k` gas) via `WardGateVaultFactory`. Funds (`tUSD8`), session rules, allowlists/denylists, and pending escrow queues are 100% isolated per user.
+1. **Isolated ERC-1967 Personal Smart Vaults:** Every user deploys and owns a dedicated upgradeable CREATE2 ERC-1967 smart vault proxy (`WardGateVaultProxy`) via `WardGateVaultFactory`, protected on-chain by stateless Winternitz (`WOTS+`) + Merkle post-quantum authorization (`WotsMerkleVerifier`). Funds (`tUSD8`), session rules, allowlists/denylists, and pending escrow queues are 100% isolated per user.
 2. **Dual MCP Authenticator (`OAuth 2.1 + PKCE` & `Static Bearer`):**
    - **Web AI Hosts (`Claude.ai` & `ChatGPT.com`):** Full **OAuth 2.1 Authorization Code + PKCE (`S256`)** flow with RFC 9728 Protected Resource Metadata, RFC 8414 Authorization Server Metadata, RFC 9207 `iss` Issuer Identification, Client ID Metadata Documents (`CIMD`), Dynamic Client Registration (`DCR`), Web3 wallet consent (`/oauth/authorize`), and replay-safe refresh token rotation (`wg_oat_…` / `wg_ort_…`).
    - **Desktop IDEs & CLIs (`Cursor`, `Claude Code`, `Antigravity`, `Windsurf`, `VS Code`):** 1-click static split-secret Bearer tokens (`Authorization: Bearer wg_mcp_…`).
@@ -208,7 +212,8 @@ All four endpoints below are **clearly labeled demo sellers** hosted on public H
 
 ```text
 WardGate/
-├── api/                          # 9 Vercel Serverless Functions (Hobby-tier compliant)
+├── .github/workflows/ci.yml      # Automated GitHub Actions CI (compile + Solidity + protocol E2E tests)
+├── api/                          # 10 Vercel Serverless Functions (Hobby-tier compliant)
 │   ├── config.js                 # Network config, SIWE status & user vault discovery
 │   ├── auth.js                   # EIP-4361 SIWE challenge, ERC-1271 check & session cookies
 │   ├── agents.js                 # Multi-user vault indexing, Bearer MCP pairing & revoke
@@ -216,10 +221,11 @@ WardGate/
 │   ├── payments.js               # Isolated vault activity, verified resolutions & EIP-712 relayer
 │   ├── mcp.js                    # Streamable HTTP MCP (2025-11-25..2024-11-05) + Dual Authenticator
 │   ├── agent/execute.js          # Authenticated Sandbox testbed executor
-│   └── x402/{trusted,untrusted}.js
+│   └── x402/{demo,trusted,untrusted}.js
 ├── contracts/
-│   ├── WardGateVaultV2.sol       # Isolated per-user EIP-1167 smart vault implementation
-│   ├── WardGateVaultFactory.sol  # Deterministic minimal-proxy vault factory
+│   ├── WardGateVaultV2.sol       # Singleton ERC-1967 UUPS smart vault implementation (+ WOTS+/Merkle guard)
+│   ├── WardGateVaultFactory.sol  # Deterministic CREATE2 ERC-1967 vault factory (`WardGateVaultProxy`)
+│   ├── WotsMerkleVerifier.sol    # Stateless Winternitz (w=16, 67-chain) + Merkle on-chain PQ verifier
 │   └── ERC8004RegistryV2.sol     # Sybil-hardened identity & settlement-verified Bayesian reputation
 ├── docs/
 │   └── ARCHITECTURE_AND_MCP_GUIDE.md  # Deep-dive technical & OAuth 2.1 integration reference
@@ -227,8 +233,40 @@ WardGate/
 ├── public/                       # Web3 console, OAuth 2.1 consent UI, animated SVG diagrams & live screenshots
 ├── scripts/                      # Deploy, upgrade, ABI exporter & live verification scripts
 ├── server/dev-server.js          # Local Vercel-equivalent HTTP server (`npm run dev`)
-└── test/                         # 32 Hardhat Solidity tests + Full API / SIWE / OAuth 2.1 / MCP E2E suite
+├── test/                         # 36 Hardhat Solidity tests + 9 API / SIWE / OAuth 2.1 / MCP E2E tests
+├── JUDGING.md                    # 1-page judge verification checklist, live tx proofs & rubric mapping
+├── SECURITY.md                   # Threat model, cryptographic invariants & disclosure policy
+├── LICENSE                       # Apache License, Version 2.0
+└── NOTICE                        # Third-party open-source attributions & SPDX contract header notes
 ```
+
+---
+
+## Known Constraints (Testnet v2.1-PQ)
+
+- **Browser & Mobile Wallet Support:** Supports desktop EIP-6963 multi-wallet extensions (MetaMask, Rabby, Phantom, Coinbase Wallet, Brave) and mobile wallet in-app dApp browsers (`window.ethereum` inside MetaMask Mobile, Coinbase Wallet, or Trust Wallet). Standalone mobile browser QR pairing (WalletConnect v2) is intentionally deferred to keep the client bundle zero-framework and dependency-free.
+- **Device-Local WOTS+/Merkle Seed Storage:** Each vault's 1,024-leaf Winternitz post-quantum tree is encrypted in browser IndexedDB on the device that created it. Approving held payments or changing vault policy from a second browser/device requires importing the encrypted PQ backup JSON exported from **Vault & Policy**.
+- **Stateless HTTP MCP Hold Resolution:** Because Vercel Serverless MCP requests are stateless HTTP calls, payments routed to Quarantine return `pending_owner_approval` immediately rather than holding an open socket across human review; once the owner approves on-chain, calling `wardgate_check_payment_status` redeems the `x402` proof and unlocks the paid payload.
+- **Testnet Settlement Asset:** Scoped to QDay Aevum's official 6-decimal `tUSD8` (`0x456569838f1d43009A91ebA4263147Afd7233483`) with relayer-sponsored `tQDAY` gas for zero-balance agent session keys.
+
+---
+
+## Business Model & Distribution Plan
+
+- **Developer-First Open-Core Distribution:** Wallet owners deploy self-custodial vaults for free and connect **Claude.ai**, **ChatGPT**, **Cursor**, **Claude Code**, or **Antigravity** via a single hosted MCP URL (`https://wardgate.vercel.app/api/mcp`) without installing local daemons or exposing raw private keys to prompts.
+- **Sustainable Mainnet Revenue Streams:**
+  1. **Managed Gas-Sponsored Relayer Tier:** Free monthly developer quota, followed by an opt-in `15–25 bps` (`0.15%–0.25%`) settlement fee on gas-sponsored `x402` micropayments (self-relayed direct contract calls remain `0 bps`).
+  2. **`ERC8004RegistryV2` Merchant Attestation & SLA Monitoring:** Paid KYB, domain/TLS binding, and uptime attestation subscriptions for paid API providers seeking verified `>= 70/100` automatic settlement status.
+  3. **Team & Enterprise Policy Controls:** Webhook/Slack/Telegram quarantine approval alerts, multi-approver org policies, and compliance audit exports.
+
+---
+
+## Roadmap Toward QDay Mainnet
+
+1. **WalletConnect v2 & WebAuthn Encrypted PQ Sync:** Mobile QR wallet pairing from external browsers plus passkey-wrapped multi-device WOTS+/Merkle backup sync.
+2. **Real-Time Quarantine Webhooks:** Optional Telegram, Slack, and webhook approval notifications so owners receive instant deep-links whenever an agent triggers a hold.
+3. **Multi-Asset Vaults & `ERC-4337` Paymaster:** Support additional QDay stablecoins and native QDAY budgets with `tUSD8`-denominated gas sponsorship.
+4. **Independent Security Audit & Mainnet Genesis:** Third-party formal audit of `WardGateVaultV2`, `WotsMerkleVerifier`, and `ERC8004RegistryV2` prior to QDay Mainnet deployment.
 
 ---
 
@@ -238,15 +276,15 @@ WardGate/
 npm install
 cp .env.example .env
 npm run compile
-npm test               # 32 Hardhat Solidity tests (isolation, rolling windows, modes, Sybil defense)
-npm run test:protocol  # End-to-end SIWE, OAuth 2.1 PKCE + Refresh Rotation, Bearer MCP, SSRF & x402 tests
+npm test               # 36 Hardhat Solidity tests (isolation, rolling windows, modes, WOTS+/Merkle PQ, Sybil defense)
+npm run test:protocol  # 9 End-to-end SIWE, OAuth 2.1 PKCE + Refresh Rotation, Bearer MCP, SSRF & x402 tests
 npm run dev            # Launch http://127.0.0.1:3000
 ```
 
-See [docs/ARCHITECTURE_AND_MCP_GUIDE.md](docs/ARCHITECTURE_AND_MCP_GUIDE.md) for the complete protocol deep dive, cryptographic key-wrapping proofs, and step-by-step Claude.ai / ChatGPT connector walkthroughs.
+See [JUDGING.md](JUDGING.md) for the rapid judge verification guide, [SECURITY.md](SECURITY.md) for the formal threat model, and [docs/ARCHITECTURE_AND_MCP_GUIDE.md](docs/ARCHITECTURE_AND_MCP_GUIDE.md) for the complete protocol deep dive and Claude.ai / ChatGPT connector walkthroughs.
 
 ---
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE).
+Licensed under the [Apache License, Version 2.0](LICENSE). Deployed Solidity smart contracts in [`contracts/`](contracts/) carry permissive `MIT` SPDX identifiers compatible with Apache-2.0; see [`NOTICE`](NOTICE) for full third-party open-source attributions (`@openzeppelin/contracts`, `ethers`, `@libsql/client`, `dotenv`, `hardhat`).

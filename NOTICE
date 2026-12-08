@@ -1,0 +1,54 @@
+WardGate v2
+Copyright 2026 Jubayir (https://github.com/jubayir-hub-69/WardGate)
+
+This product includes software developed independently from scratch for the
+QDay Aevum Builder Challenge #1 (https://wardgate.vercel.app/).
+
+Repository Licensing Notes
+--------------------------
+- The WardGate v2 repository, backend gateway (`api/`, `lib/`, `server/`),
+  web console (`public/`), deployment scripts (`scripts/`), and documentation
+  are licensed under the Apache License, Version 2.0 (see `LICENSE`).
+- The Solidity smart contracts under `contracts/` carry permissive `MIT`
+  SPDX license identifiers (`// SPDX-License-Identifier: MIT`) matching their
+  exact compiler metadata hashes deployed on QDay Aevum Testnet (Chain ID 44005),
+  and are distributed within this repository compatibly under Apache-2.0.
+
+Third-Party Open-Source Software Attributions
+---------------------------------------------
+WardGate v2 depends on the following open-source packages (installed via npm
+and unmodified in this repository):
+
+1. @openzeppelin/contracts (v5.1.0)
+   License: MIT License
+   Copyright (c) 2016-2024 OpenZeppelin
+   Source: https://github.com/OpenZeppelin/openzeppelin-contracts
+   Usage: ERC1967Proxy, ERC1967Utils, UUPSUpgradeable, Create2, Ownable,
+          ReentrancyGuard, ECDSA, EIP712, SafeERC20, and ERC721 primitives.
+
+2. ethers (v6.13.5)
+   License: MIT License
+   Copyright (c) Richard Moore
+   Source: https://github.com/ethers-io/ethers.js
+   Usage: EVM JSON-RPC client, ABI encoding/decoding, EIP-712 / EIP-2612 typed
+          data signing, and transaction relaying on QDay Aevum (44005).
+
+3. @libsql/client (v0.18.0)
+   License: MIT License
+   Copyright (c) ChiselStrike, Inc. / Turso
+   Source: https://github.com/tursodatabase/libsql-client-ts
+   Usage: Turso / SQLite persistence for encrypted split-secret envelopes,
+          OAuth 2.1 PKCE state, and atomic x402 single-use proof consumption.
+
+4. dotenv (v16.4.7)
+   License: BSD-2-Clause License
+   Copyright (c) Scott Motte
+   Source: https://github.com/motdotla/dotenv
+   Usage: Local environment variable loading for development and scripts.
+
+5. hardhat (v3.23.0) & @nomicfoundation/hardhat-toolbox-mocha-ethers (v4.0.0)
+   License: MIT License
+   Copyright (c) Nomic Foundation
+   Source: https://github.com/NomicFoundation/hardhat
+   Usage: Development-only Solidity compilation, deployment tasks, and
+          automated contract test execution.

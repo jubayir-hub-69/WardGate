@@ -672,7 +672,46 @@ async function logoutSiwe() {
 /* ==========================================================================
    Navigation & Sub-Tabs
    ========================================================================== */
-function switchView(viewName, { preserveScroll = false } = {}) {
+const VIEW_HASH_MAP = {
+  agent: "#lab",
+  policy: "#vault",
+  mcp: "#agents",
+  quarantine: "#quarantine",
+  audit: "#audit",
+  docs: "#docs",
+};
+
+function scrollSelectedTabIntoView(tabEl) {
+  if (!tabEl || typeof tabEl.scrollIntoView !== "function") return;
+  try {
+    tabEl.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+  } catch {
+    tabEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+
+function wireSubtabsScrollFadeFallback() {
+  if (typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("animation-timeline", "scroll()")) {
+    return;
+  }
+  if (typeof IntersectionObserver !== "function") return;
+  for (const scroller of document.querySelectorAll(".wg-subtabs")) {
+    const [first, last] = [scroller.firstElementChild, scroller.lastElementChild];
+    if (!first || !last) continue;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, intersectionRatio } of entries) {
+          scroller.classList.toggle(target === first ? "more-start" : "more-end", intersectionRatio < 1);
+        }
+      },
+      { root: scroller, threshold: 1, rootMargin: "1px" }
+    );
+    observer.observe(first);
+    observer.observe(last);
+  }
+}
+
+function switchView(viewName, { preserveScroll = false, syncUrl = true } = {}) {
   if (!VIEW_META[viewName]) return;
   state.activeView = viewName;
 
@@ -694,6 +733,24 @@ function switchView(viewName, { preserveScroll = false } = {}) {
   $("vault-context-strip").hidden = !VIEW_META[viewName].showVaultStrip;
   $("vault-summary-card").hidden = !VIEW_META[viewName].showSummary;
   closeAllPopovers();
+
+  if (syncUrl && viewName !== "oauth-consent" && typeof window.history?.replaceState === "function") {
+    const url = new URL(window.location.href);
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+    if (path !== "/oauth/authorize" && url.searchParams.get("oauth_authorize") !== "1") {
+      if (url.searchParams.has("view") && url.searchParams.get("view") !== viewName) {
+        url.searchParams.delete("view");
+      }
+      const keepDocSectionHash = viewName === "docs" && (url.hash || "").startsWith("#doc-sec-");
+      const targetHash = keepDocSectionHash ? url.hash : VIEW_HASH_MAP[viewName] || "";
+      const nextUrl = `${url.pathname}${url.search}${targetHash}`;
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (nextUrl !== currentUrl) {
+        window.history.replaceState(null, "", nextUrl);
+      }
+    }
+  }
+
   if (!preserveScroll) {
     window.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -701,30 +758,36 @@ function switchView(viewName, { preserveScroll = false } = {}) {
 
 function switchPolicyTab(tabName) {
   state.activePolicyTab = tabName;
+  let selectedBtn = null;
   document.querySelectorAll("[data-policy-tab]").forEach((btn) => {
     const active = btn.dataset.policyTab === tabName;
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-selected", active ? "true" : "false");
     btn.tabIndex = active ? 0 : -1;
+    if (active) selectedBtn = btn;
   });
   document.querySelectorAll(".wg-policy-panel").forEach((panel) => {
     panel.hidden = panel.id !== `policy-tab-${tabName}`;
   });
+  scrollSelectedTabIntoView(selectedBtn);
 }
 
 function switchMcpTab(tabName) {
   const next = tabName === "bearer" ? "bearer" : "oauth";
   state.activeMcpTab = next;
+  let selectedBtn = null;
   document.querySelectorAll("[data-mcp-tab]").forEach((btn) => {
     const active = btn.dataset.mcpTab === next;
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-selected", active ? "true" : "false");
     btn.tabIndex = active ? 0 : -1;
+    if (active) selectedBtn = btn;
   });
   const oauthPanel = $("mcp-panel-oauth");
   const bearerPanel = $("mcp-panel-bearer");
   if (oauthPanel) oauthPanel.hidden = next !== "oauth";
   if (bearerPanel) bearerPanel.hidden = next !== "bearer";
+  scrollSelectedTabIntoView(selectedBtn);
 }
 
 function wireAccessibleTablistArrows(selector, activateFn) {
@@ -1224,7 +1287,7 @@ function renderWalletStage(mode, walletEntry = null, errorMessage = "") {
     {
       icon: "shieldCheck",
       title: "Dedicated personal smart vault",
-      desc: "Deploy your own isolated EIP-1167 vault, set rolling spending limits, and pair MCP AI agents directly from your extension.",
+      desc: "Deploy your own isolated ERC-1967 vault, set rolling spending limits, and pair MCP AI agents directly from your extension.",
     },
     {
       icon: "lock",
@@ -1488,7 +1551,7 @@ function resetVaultKpisForNoVault() {
       icon: "shieldCheck",
       title: state.walletState?.connected ? "No personal smart vault yet" : "Wallet not connected",
       description: state.walletState?.connected
-        ? "Deploy your isolated EIP-1167 smart vault from the Vault bar to start managing agent payments."
+        ? "Deploy your isolated ERC-1967 smart vault from the Vault bar to start managing agent payments."
         : "Connect your desktop Web3 wallet to inspect pending approvals for your vault.",
       action: state.walletState?.connected
         ? { label: "Open Vault & Policy", variant: "secondary", onClick: () => switchView("policy") }
@@ -3565,7 +3628,7 @@ function populateDocsContent(cfg) {
     },
     {
       name: "WardGateVaultV2 (Implementation)",
-      purpose: "On-chain production: singleton EIP-1167 smart vault logic contract",
+      purpose: "On-chain production: singleton ERC-1967 UUPS smart vault implementation contract",
       addr: cfg.vaultV2ImplementationAddress,
     },
     {
@@ -3898,6 +3961,10 @@ function wireEvents() {
     btn.addEventListener("click", () => switchMcpTab(btn.dataset.mcpTab));
   });
   wireAccessibleTablistArrows("[data-mcp-tab]", (tab) => switchMcpTab(tab.dataset.mcpTab));
+  wireSubtabsScrollFadeFallback();
+  window.addEventListener("hashchange", () => {
+    initRouteFromUrl().catch(() => {});
+  });
 
   // Session alert banner shortcut
   $("btn-configure-new-session").addEventListener("click", () => {
@@ -4094,6 +4161,11 @@ function wireEvents() {
   // Deposit Form (1-step EIP-2612 Permit or 2-step Approve + Deposit)
   $("form-deposit").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!state.walletState?.connected) {
+      showToast("info", "Connect your wallet on QDay Aevum first to deposit tUSD8 into your smart vault.");
+      openWalletConnectModal();
+      return;
+    }
     if (!validateFormWithFocus(e.currentTarget)) return;
     const btn = $("btn-submit-deposit");
     setButtonLoading(btn, true);
@@ -4171,6 +4243,11 @@ function wireEvents() {
   // Withdraw Form
   $("form-withdraw").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!state.walletState?.connected) {
+      showToast("info", "Connect your wallet on QDay Aevum first to withdraw tUSD8 from your smart vault.");
+      openWalletConnectModal();
+      return;
+    }
     if (!validateFormWithFocus(e.currentTarget)) return;
     const btn = $("btn-submit-withdraw");
     setButtonLoading(btn, true);
